@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国家博物馆小程序</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: #fff;
+            min-height: 100vh;
+        }
+
+        /* 顶部导航栏 */
+        .header {
+            background-color: #d32f2f;
+            color: white;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-icon {
+            font-size: 20px;
+        }
+
+        .app-name {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .search-icon {
+            font-size: 20px;
+        }
+
+        /* 轮播图区域 */
+        .carousel {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .carousel-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .carousel-item.active {
+            opacity: 1;
+        }
+
+        .carousel-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .carousel-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            color: white;
+            padding: 10px 15px;
+            font-size: 14px;
+        }
+
+        .carousel-dots {
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .carousel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.5);
+        }
+
+        .carousel-dot.active {
+            background-color: #fff;
+        }
+
+        /* 功能图标区域 */
+        .icons-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            padding: 20px 10px;
+            gap: 10px;
+            background-color: #fff;
+        }
+
+        .icon-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .icon-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .icon-circle i {
+            font-size: 24px;
+            color: white;
+        }
+
+        .icon-text {
+            font-size: 12px;
+            color: #333;
+            text-align: center;
+        }
+
+        /* 当前展览区域 */
+        .exhibitions-section {
+            padding: 15px;
+            background-color: #f9f9f9;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-title span {
+            color: #d32f2f;
+        }
+
+        .more-link {
+            font-size: 14px;
+            color: #666;
+            text-decoration: none;
+        }
+
+        .exhibitions-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .exhibition-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .exhibition-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        .exhibition-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+
+        .exhibition-info {
+            padding: 12px 15px;
+        }
+
+        .exhibition-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #222;
+        }
+
+        .exhibition-desc {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+
+        .exhibition-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 详情页样式 */
+        .detail-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            z-index: 1000;
+            overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform 0.4s ease;
+        }
+
+        .detail-page.active {
+            transform: translateX(0);
+        }
+
+        .detail-header {
+            background-color: #d32f2f;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .detail-title {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .detail-content {
+            padding: 20px 15px;
+        }
+
+        .detail-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .detail-text {
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .detail-text p {
+            margin-bottom: 15px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background-color: #d32f2f;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            text-decoration: none;
+            margin-top: 20px;
+        }
+
+        /* 底部导航 */
+        .footer-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #666;
+        }
+
+        .nav-item.active {
+            color: #d32f2f;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 3px;
+        }
+
+        .nav-text {
+            font-size: 11px;
+        }
+
+        /* 响应式调整 */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 450px;
+                margin: 0 auto;
+                box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            }
+
+            .carousel {
+                height: 250px;
+            }
+
+            .footer-nav {
+                max-width: 450px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="header-left">
+            <i class="fas fa-user user-icon"></i>
+            <span class="app-name">国家博物馆 小程序提供服务</span>
+        </div>
+        <i class="fas fa-search search-icon"></i>
+    </header>
+
+    <!-- 轮播图 -->
+    <section class="carousel">
+        <div class="carousel-item active">
+            <img src="https://images.unsplash.com/photo-1534008897995-27a23e859048?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1074&q=80" alt="国家博物馆参观须知" class="carousel-img">
+            <div class="carousel-caption">国家博物馆参观须知</div>
+        </div>
+        <div class="carousel-item">
+            <img src="https://images.unsplash.com/photo-1530126483408-aa533e55bdb2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1141&q=80" alt="观众参观展览" class="carousel-img">
+            <div class="carousel-caption">观众参观展览</div>
+        </div>
+        <div class="carousel-dots">
+            <div class="carousel-dot active"></div>
+            <div class="carousel-dot"></div>
+        </div>
+    </section>
+
+    <!-- 功能图标区域 -->
+    <section class="icons-grid">
+        <a href="#" class="icon-item" onclick="showDetail('visit')">
+            <div class="icon-circle" style="background-color: #4CAF50;">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <span class="icon-text">参观预约</span>
+        </a>
+        <a href="#" class="icon-item" onclick="showDetail('lecture')">
+            <div class="icon-circle" style="background-color: #2196F3;">
+                <i class="fas fa-microphone-alt"></i>
+            </div>
+            <span class="icon-text">公益讲解</span>
+        </a>
+        <a href="#" class="icon-item" onclick="showDetail('exhibit')">
+            <div class="icon-circle" style="background-color: #FF9800;">
+                <i class="fas fa-images"></i>
+            </div>
+            <span class="icon-text">数字展览</span>
+        </a>
+        <a href="#" class="icon-item" onclick="showDetail('guide')">
+            <div class="icon-circle" style="background-color: #9C27B0;">
+                <i class="fas fa-map-marked-alt"></i>
+            </div>
+            <span class="icon-text">导览地图</span>
+        </a>
+        <a href="#" class="icon-item" onclick="showDetail('service')">
+            <div class="icon-circle" style="background-color: #009688;">
+                <i class="fas fa-info-circle"></i>
+            </div>
+            <span class="icon-text">服务信息</span>
+        </a>
+    </section>
+
+    <!-- 当前展览区域 -->
+    <section class="exhibitions-section">
+        <div class="section-title">
+            当前展览
+            <a href="#" class="more-link" onclick="showDetail('all-exhibitions')">更多 ></a>
+        </div>
+        <div class="exhibitions-grid">
+            <div class="exhibition-card" onclick="showDetail('farmer-painting')">
+                <img src="https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1112&q=80" alt="大地绘彩——2025年农民画大展" class="exhibition-img">
+                <div class="exhibition-info">
+                    <h3 class="exhibition-title">大地绘彩——2025年农民画大展</h3>
+                    <p class="exhibition-desc">本次展览汇集了全国各地的农民画作品，展现了中国农村的新风貌和农民的艺术创造力。</p>
+                    <div class="exhibition-time">展览时间：2025.3.15 - 2025.6.15</div>
+                </div>
+            </div>
+
+            <div class="exhibition-card" onclick="showDetail('repin-exhibition')">
+                <img src="https://images.unsplash.com/photo-1563089145-599997674d42?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80" alt="涅瓦河畔的遐思——列宾艺术特展" class="exhibition-img">
+                <div class="exhibition-info">
+                    <h3 class="exhibition-title">涅瓦河畔的遐思——列宾艺术特展</h3>
+                    <p class="exhibition-desc">展示俄罗斯著名画家伊利亚·列宾的经典作品，包括油画、素描等多种艺术形式。</p>
+                    <div class="exhibition-time">展览时间：2025.4.1 - 2025.8.31</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部导航 -->
+    <nav class="footer-nav">
+        <a href="#" class="nav-item active">
+            <i class="fas fa-home"></i>
+            <span class="nav-text">首页</span>
+        </a>
+        <a href="#" class="nav-item" onclick="showDetail('exhibitions')">
+            <i class="fas fa-images"></i>
+            <span class="nav-text">展览</span>
+        </a>
+        <a href="#" class="nav-item" onclick="showDetail('news')">
+            <i class="fas fa-newspaper"></i>
+            <span class="nav-text">资讯</span>
+        </a>
+        <a href="#" class="nav-item" onclick="showDetail('mine')">
+            <i class="fas fa-user"></i>
+            <span class="nav-text">我的</span>
+        </a>
+    </nav>
+
+    <!-- 详情页面 -->
+    <div id="detailPage" class="detail-page">
+        <div class="detail-header">
+            <h2 class="detail-title" id="detailTitle">详情</h2>
+            <button class="close-btn" onclick="closeDetail()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="detail-content">
+            <img id="detailImage" src="" alt="详情图片" class="detail-img">
+            <div class="detail-text" id="detailContent">
+                <!-- 详情内容将通过JavaScript动态填充 -->
+            </div>
+            <a href="#" class="back-btn" onclick="closeDetail()">返回首页</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 轮播图功能
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.carousel-item');
+    const dots = document.querySelectorAll('.carousel-dot');
+
+    function showSlide(index) {
+        // 隐藏所有轮播项
+        slides.forEach(slide => slide.classList.remove('active'));
+        dots.forEach(dot => dot.classList.remove('active'));
+
+        // 显示当前轮播项
+        slides[index].classList.add('active');
+        dots[index].classList.add('active');
+        currentSlide = index;
+    }
+
+    // 自动轮播
+    setInterval(() => {
+        let nextSlide = (currentSlide + 1) % slides.length;
+        showSlide(nextSlide);
+    }, 5000);
+
+    // 详情页功能
+    const detailPage = document.getElementById('detailPage');
+    const detailTitle = document.getElementById('detailTitle');
+    const detailImage = document.getElementById('detailImage');
+    const detailContent = document.getElementById('detailContent');
+
+    // 详情页数据
+    const detailData = {
+        'visit': {
+            title: '参观预约',
+            image: 'https://images.unsplash.com/photo-1534008897995-27a23e859048?ixlib=rb-4.0.3&auto=format&fit=crop&w=1074&q=80',
+            content: '<h3>国家博物馆参观预约指南</h3><p>国家博物馆实行全员实名预约参观机制，您可以通过本小程序提前1-7天预约参观。</p><p>预约时段分为上午场（9:00-12:00）和下午场（12:00-16:30），请按预约时段入馆。</p><p>预约成功后，请携带本人身份证件原件，在预约时段内入馆参观。</p><p>参观当日，可凭预约证件直接入馆，无需换票。</p>'
+        },
+        'lecture': {
+            title: '公益讲解',
+            image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80',
+            content: '<h3>公益讲解服务</h3><p>国家博物馆每天提供多场公益讲解服务，由专业讲解员带领参观。</p><p>讲解场次：上午10:00、11:00，下午14:00、15:00</p><p>集合地点：中央大厅服务台</p><p>讲解时长：约60分钟</p><p>讲解内容：基本陈列、专题展览等</p><p>所有公益讲解均为免费，无需预约，现场参加即可。</p>'
+        },
+        'farmer-painting': {
+            title: '大地绘彩——2025年农民画大展',
+            image: 'https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1112&q=80',
+            content: '<h3>大地绘彩——2025年农民画大展</h3><p>展览时间：2025年3月15日 - 2025年6月15日</p><p>展览地点：国家博物馆 北1-北4展厅</p><p>本次展览汇集了来自全国20多个省、自治区、直辖市的300余件农民画作品，展现了新时代中国农村的发展变化和农民的艺术创造力。</p><p>农民画作为中国民间艺术的重要组成部分，以其鲜艳的色彩、朴实的风格和浓厚的生活气息，反映了中国农村的风土人情和社会变迁。</p><p>展览分为"乡土情怀"、"丰收喜悦"、"时代新貌"三个部分，全面展示了中国农民画的独特艺术魅力。</p>'
+        },
+        'repin-exhibition': {
+            title: '涅瓦河畔的遐思——列宾艺术特展',
+            image: 'https://images.unsplash.com/photo-1563089145-599997674d42?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80',
+            content: '<h3>涅瓦河畔的遐思——列宾艺术特展</h3><p>展览时间：2025年4月1日 - 2025年8月31日</p><p>展览地点：国家博物馆 南6-南9展厅</p><p>伊利亚·列宾（1844-1930）是俄罗斯最杰出的现实主义画家之一，巡回展览画派的重要代表人物。他的作品以深刻的社会洞察力和精湛的艺术技巧闻名于世。</p><p>本次展览展出来自俄罗斯各大博物馆的列宾作品60余件，包括油画、素描、水彩等多种艺术形式。其中《伏尔加河上的纤夫》、《伊凡雷帝杀子》、《查波罗什人给土耳其苏丹写信》等名作的复制品将在展览中亮相。</p><p>展览通过"历史画巨匠"、"肖像画大师"、"风景与速写"三个部分，全面展示列宾的艺术成就和创作历程。</p>'
+        },
+        'all-exhibitions': {
+            title: '所有展览',
+            image: 'https://images.unsplash.com/photo-1530126483408-aa533e55bdb2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1141&q=80',
+            content: '<h3>国家博物馆当前所有展览</h3><p>国家博物馆目前有以下展览向公众开放：</p><p>1. 大地绘彩——2025年农民画大展（北1-北4展厅）</p><p>2. 涅瓦河畔的遐思——列宾艺术特展（南6-南9展厅）</p><p>3. 中国古代青铜器展（中央大厅）</p><p>4. 丝绸之路文物展（东1-东3展厅）</p><p>5. 复兴之路——中国近代历史陈列（西1-西5展厅）</p><p>6. 中国古代瓷器艺术展（南1-南3展厅）</p><p>所有展览均免费向公众开放，需提前预约入馆。</p>'
+        }
+    };
+
+    // 显示详情页
+    function showDetail(type) {
+        if (detailData[type]) {
+            const data = detailData[type];
+            detailTitle.textContent = data.title;
+            detailImage.src = data.image;
+            detailImage.alt = data.title;
+            detailContent.innerHTML = data.content;
+        } else {
+            // 默认详情页
+            detailTitle.textContent = '国家博物馆';
+            detailImage.src = 'https://images.unsplash.com/photo-1534008897995-27a23e859048?ixlib=rb-4.0.3&auto=format&fit=crop&w=1074&q=80';
+            detailImage.alt = '国家博物馆';
+            detailContent.innerHTML = '<h3>国家博物馆简介</h3><p>中国国家博物馆是代表国家收藏、研究、展示、阐释能够充分反映中华优秀传统文化、革命文化和社会主义先进文化代表性物证的最高机构，是国家最高历史文化艺术殿堂和文化客厅。</p><p>国博现有藏品数量140万余件，涵盖古代文物、近现代文物、图书古籍善本、艺术品等多种门类。</p><p>开放时间：9:00-17:00（16:00停止入馆，周一闭馆）</p><p>地址：北京市东城区东长安街16号</p>';
+        }
+
+        detailPage.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // 关闭详情页
+    function closeDetail() {
+        detailPage.classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        // 设置轮播图初始状态
+        showSlide(0);
+
+        // 为所有详情卡片添加点击事件
+        document.querySelectorAll('.exhibition-card, .icon-item').forEach(item => {
+            item.style.cursor = 'pointer';
+        });
+    });
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

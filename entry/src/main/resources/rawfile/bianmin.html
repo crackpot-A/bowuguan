@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国家博物馆便民服务</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: #fff;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        /* 顶部标题栏 */
+        .header {
+            background-color: #fff;
+            color: #333;
+            padding: 20px 0;
+            text-align: center;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        /* 时间信息区域 */
+        .time-section {
+            padding: 20px 15px 15px;
+        }
+
+        .time-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .time-item {
+            background-color: #8B4513;
+            border-radius: 12px;
+            padding: 15px 10px;
+            text-align: center;
+            color: #fff;
+        }
+
+        .time-value {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .time-label {
+            font-size: 13px;
+        }
+
+        .time-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 10px 0 5px;
+        }
+
+        .time-line {
+            flex-grow: 1;
+            height: 1px;
+            background-color: #ddd;
+        }
+
+        .time-middle {
+            font-size: 13px;
+            color: #666;
+            padding: 0 10px;
+        }
+
+        .time-note {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        /* 服务信息区域 */
+        .service-section {
+            padding: 0 15px 20px;
+        }
+
+        .service-item {
+            margin-bottom: 25px;
+        }
+
+        .service-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #d32f2f;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .service-title i {
+            margin-right: 8px;
+            font-size: 16px;
+        }
+
+        .service-content {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .service-content p {
+            margin-bottom: 8px;
+        }
+
+        .location-btn {
+            display: inline-block;
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* 底部导航栏 */
+        .footer-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0 10px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #666;
+            width: 33.33%;
+        }
+
+        .nav-item.active {
+            color: #d32f2f;
+        }
+
+        .nav-icon {
+            font-size: 22px;
+            margin-bottom: 3px;
+        }
+
+        .nav-text {
+            font-size: 12px;
+        }
+
+        /* 响应式调整 */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 450px;
+                margin: 0 auto;
+                box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            }
+
+            .footer-nav {
+                max-width: 450px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 顶部标题栏 -->
+    <header class="header">
+        <h1>便民</h1>
+    </header>
+
+    <!-- 时间信息区域 -->
+    <section class="time-section">
+        <div class="time-grid">
+            <div class="time-item">
+                <div class="time-value">09:00</div>
+                <div class="time-label">开馆时间</div>
+            </div>
+            <div class="time-item">
+                <div class="time-value">16:00</div>
+                <div class="time-label">停止入馆</div>
+            </div>
+        </div>
+
+        <div class="time-row">
+            <div class="time-line"></div>
+            <div class="time-middle">观众退场</div>
+            <div class="time-line"></div>
+        </div>
+
+        <div class="time-grid">
+            <div class="time-item">
+                <div class="time-value">17:00</div>
+                <div class="time-label">闭馆时间</div>
+            </div>
+            <div class="time-item">
+                <div class="time-value">周一</div>
+                <div class="time-label">例行闭馆</div>
+            </div>
+        </div>
+
+        <div class="time-note">
+            · 周一例行闭馆，国家法定节假日除外
+        </div>
+    </section>
+
+    <!-- 服务信息区域 -->
+    <section class="service-section">
+        <div class="service-item">
+            <h2 class="service-title">
+                <i class="fas fa-calendar-check"></i>
+                参观预约
+            </h2>
+            <div class="service-content">
+                <p>观众可通过中国国家博物馆官方网站、国家博物馆小程序和微信公众号预约入馆。</p>
+            </div>
+        </div>
+
+        <div class="service-item">
+            <h2 class="service-title">
+                <i class="fas fa-info-circle"></i>
+                咨询服务
+            </h2>
+            <div class="service-content">
+                <p>国博服务台（位置：北门入口处）</p>
+                <a href="#" class="location-btn">查看位置</a>
+            </div>
+        </div>
+
+        <div class="service-item">
+            <h2 class="service-title">
+                <i class="fas fa-wheelchair"></i>
+                轮椅、婴儿车
+            </h2>
+            <div class="service-content">
+                <p>当日免费使用，需提供有效证件及押金500元，在服务台即可办理手续。</p>
+            </div>
+        </div>
+
+        <div class="service-item">
+            <h2 class="service-title">
+                <i class="fas fa-baby"></i>
+                母婴室
+            </h2>
+            <div class="service-content">
+                <p>母婴室位于国家博物馆一层大厅南侧，为有需要的哺乳期妈妈提供安全、私密、温馨的哺乳、集乳及婴儿护理的空间。</p>
+            </div>
+        </div>
+
+        <div class="service-item">
+            <h2 class="service-title">
+                <i class="fas fa-wifi"></i>
+                Wi-Fi服务
+            </h2>
+            <div class="service-content">
+                <p>全馆覆盖免费Wi-Fi，连接"CHNMuseum-Free"网络，无需密码即可使用。</p>
+            </div>
+        </div>
+
+        <div class="service-item">
+            <h2 class="service-title">
+                <i class="fas fa-archive"></i>
+                物品寄存
+            </h2>
+            <div class="service-content">
+                <p>提供免费物品寄存服务，大件行李、雨伞等物品可在服务台寄存。贵重物品请随身携带。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部导航栏 -->
+    <nav class="footer-nav">
+        <a href="museum-exhibition.html" class="nav-item">
+            <i class="fas fa-images nav-icon"></i>
+            <span class="nav-text">展览</span>
+        </a>
+        <a href="museum-guide.html" class="nav-item">
+            <i class="fas fa-map-marked-alt nav-icon"></i>
+            <span class="nav-text">导览</span>
+        </a>
+        <a href="#" class="nav-item active">
+            <i class="fas fa-heart nav-icon"></i>
+            <span class="nav-text">便民</span>
+        </a>
+    </nav>
+</div>
+
+<script>
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        // 为位置按钮添加点击事件
+        const locationBtn = document.querySelector('.location-btn');
+        locationBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('服务台位置：国家博物馆北门入口处\n您可以在一楼中央大厅找到服务台。');
+        });
+
+        // 为导航栏添加点击效果
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                if (!this.classList.contains('active')) {
+                    document.querySelectorAll('.nav-item').forEach(nav => {
+                        nav.classList.remove('active');
+                    });
+                    this.classList.add('active');
+
+                    // 如果是便民页面，不需要跳转
+                    if (this.querySelector('.nav-text').textContent === '便民') {
+                        e.preventDefault();
+                    }
+                }
+            });
+        });
+
+        // 添加时间块的点击效果
+        document.querySelectorAll('.time-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const timeValue = this.querySelector('.time-value').textContent;
+                const timeLabel = this.querySelector('.time-label').textContent;
+
+                let message = '';
+                switch(timeLabel) {
+                    case '开馆时间':
+                        message = '国家博物馆每日上午9:00准时开馆，请观众有序入场。';
+                        break;
+                    case '停止入馆':
+                        message = '下午4:00停止入场，请观众合理安排参观时间。';
+                        break;
+                    case '闭馆时间':
+                        message = '下午5:00准时闭馆，请观众提前做好离馆准备。';
+                        break;
+                    case '例行闭馆':
+                        message = '每周一例行闭馆（国家法定节假日除外），进行设备维护和展览调整。';
+                        break;
+                }
+
+                if (message) {
+                    alert(`${timeValue} ${timeLabel}\n${message}`);
+                }
+            });
+
+            // 添加鼠标悬停效果
+            item.style.cursor = 'pointer';
+            item.style.transition = 'transform 0.2s ease';
+            item.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px)';
+            });
+            item.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+
+        // 为服务标题添加点击效果
+        document.querySelectorAll('.service-title').forEach(title => {
+            title.style.cursor = 'pointer';
+            title.addEventListener('click', function() {
+                const serviceName = this.textContent.trim();
+                const content = this.nextElementSibling.textContent;
+
+                // 创建详情弹窗
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background-color: rgba(0,0,0,0.5);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 1000;
+                `;
+
+                const modalContent = document.createElement('div');
+                modalContent.style.cssText = `
+                    background-color: white;
+                    border-radius: 12px;
+                    padding: 20px;
+                    max-width: 80%;
+                    max-height: 80%;
+                    overflow-y: auto;
+                `;
+
+                modalContent.innerHTML = `
+                    <h2 style="color: #d32f2f; margin-bottom: 15px; font-size: 18px;">${serviceName}</h2>
+                    <div style="line-height: 1.6; font-size: 14px;">${content}</div>
+                    <button style="margin-top: 20px; padding: 8px 20px; background-color: #d32f2f; color: white; border: none; border-radius: 4px; cursor: pointer;">关闭</button>
+                `;
+
+                modalContent.querySelector('button').addEventListener('click', function() {
+                    document.body.removeChild(modal);
+                });
+
+                modal.appendChild(modalContent);
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        document.body.removeChild(modal);
+                    }
+                });
+
+                document.body.appendChild(modal);
+            });
+        });
+    });
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

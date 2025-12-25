@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国家博物馆导览</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: #fff;
+            min-height: 100vh;
+            padding-bottom: 70px;
+        }
+
+        /* 顶部标题栏 */
+        .header {
+            background-color: #fff;
+            color: #333;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #e8e8e8;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        /* 功能图标区域 */
+        .function-icons {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 10px;
+            background-color: #fff;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .icon-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            width: 60px;
+        }
+
+        .icon-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+            background-color: #f8f8f8;
+            border: 1px solid #e8e8e8;
+        }
+
+        .icon-circle i {
+            font-size: 20px;
+            color: #d32f2f;
+        }
+
+        .icon-text {
+            font-size: 12px;
+            color: #333;
+            text-align: center;
+        }
+
+        /* 地图容器 */
+        .map-container {
+            position: relative;
+            height: 400px;
+            background-color: #f9f9f9;
+            overflow: hidden;
+        }
+
+        .map-area {
+            width: 100%;
+            height: 100%;
+            background-color: #e8e8e8;
+            position: relative;
+        }
+
+        .floor-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 14px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            z-index: 10;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .floor-btn i {
+            color: #d32f2f;
+        }
+
+        .right-buttons {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .right-btn {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 12px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .right-btn i {
+            color: #d32f2f;
+        }
+
+        /* 地图标记点 */
+        .map-marker {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: #d32f2f;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .map-marker:hover {
+            transform: scale(1.1);
+        }
+
+        .marker-a {
+            top: 120px;
+            left: 150px;
+        }
+
+        .marker-b {
+            top: 180px;
+            left: 220px;
+        }
+
+        .marker-c {
+            top: 250px;
+            left: 100px;
+        }
+
+        .marker-d {
+            top: 200px;
+            left: 300px;
+        }
+
+        /* 定位提示 */
+        .location-tip {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+        }
+
+        .location-box {
+            display: inline-block;
+            background-color: rgba(255,255,255,0.9);
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            padding: 8px 20px;
+            font-size: 13px;
+            color: #666;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .location-box i {
+            color: #d32f2f;
+            margin-right: 5px;
+        }
+
+        /* 楼层切换栏 */
+        .floor-tabs {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #fff;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+            z-index: 20;
+        }
+
+        .floor-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #666;
+            width: 20%;
+        }
+
+        .floor-tab.active {
+            color: #d32f2f;
+        }
+
+        .floor-name {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .floor-desc {
+            font-size: 11px;
+            color: #999;
+        }
+
+        /* 详情页样式 */
+        .detail-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            z-index: 1000;
+            overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform 0.4s ease;
+        }
+
+        .detail-page.active {
+            transform: translateX(0);
+        }
+
+        .detail-header {
+            background-color: #d32f2f;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .detail-title {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .detail-content {
+            padding: 20px 15px;
+        }
+
+        .detail-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .detail-text {
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .detail-text h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #d32f2f;
+        }
+
+        .detail-text p {
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .detail-list {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .detail-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        .detail-list li i {
+            color: #d32f2f;
+            margin-right: 8px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background-color: #d32f2f;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            text-decoration: none;
+            margin-top: 20px;
+        }
+
+        /* 响应式调整 */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 450px;
+                margin: 0 auto;
+                box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            }
+
+            .floor-tabs {
+                max-width: 450px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 顶部标题栏 -->
+    <header class="header">
+        <h1>导览</h1>
+    </header>
+
+    <!-- 功能图标区域 -->
+    <div class="function-icons">
+        <a href="#" class="icon-item" onclick="showDetail('service')">
+            <div class="icon-circle">
+                <i class="fas fa-concierge-bell"></i>
+            </div>
+            <span class="icon-text">服务台</span>
+        </a>
+        <a href="#" class="icon-item" onclick="showDetail('exhibition')">
+            <div class="icon-circle">
+                <i class="fas fa-images"></i>
+            </div>
+            <span class="icon-text">展览</span>
+        </a>
+        <a href="#" class="icon-item" onclick="showDetail('dining')">
+            <div class="icon-circle">
+                <i class="fas fa-utensils"></i>
+            </div>
+            <span class="icon-text">餐饮</span>
+        </a>
+        <a href="#" class="icon-item" onclick="showDetail('toilet')">
+            <div class="icon-circle">
+                <i class="fas fa-restroom"></i>
+            </div>
+            <span class="icon-text">卫生间</span>
+        </a>
+        <a href="#" class="icon-item" onclick="showDetail('culture')">
+            <div class="icon-circle">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <span class="icon-text">文创</span>
+        </a>
+    </div>
+
+    <!-- 地图区域 -->
+    <div class="map-container">
+        <div class="map-area">
+            <!-- 楼层按钮 -->
+            <div class="floor-btn" onclick="showDetail('floor-select')">
+                <i class="fas fa-layer-group"></i>
+                <span>1&2F</span>
+            </div>
+
+            <!-- 右侧功能按钮 -->
+            <div class="right-buttons">
+                <button class="right-btn" onclick="showDetail('lecture')">
+                    <i class="fas fa-microphone-alt"></i>
+                    <span>公益讲解</span>
+                </button>
+                <button class="right-btn" onclick="showDetail('route')">
+                    <i class="fas fa-route"></i>
+                    <span>路线</span>
+                </button>
+                <button class="right-btn" onclick="showDetail('audio-exhibition')">
+                    <i class="fas fa-headphones"></i>
+                    <span>听展览</span>
+                </button>
+                <button class="right-btn" onclick="showDetail('code')">
+                    <i class="fas fa-keyboard"></i>
+                    <span>编码</span>
+                </button>
+            </div>
+
+            <!-- 地图标记点 -->
+            <div class="map-marker marker-a" onclick="showDetail('ancient-china')">A</div>
+            <div class="map-marker marker-b" onclick="showDetail('service-center')">B</div>
+            <div class="map-marker marker-c" onclick="showDetail('restaurant')">C</div>
+            <div class="map-marker marker-d" onclick="showDetail('toilet-north')">D</div>
+
+            <!-- 定位提示 -->
+            <div class="location-tip">
+                <div class="location-box">
+                    <i class="fas fa-crosshairs"></i>
+                    定位系统
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 楼层切换栏 -->
+    <div class="floor-tabs">
+        <a href="#" class="floor-tab" onclick="changeFloor('b1')">
+            <span class="floor-name">B1</span>
+            <span class="floor-desc">展览</span>
+        </a>
+        <a href="#" class="floor-tab active" onclick="changeFloor('1f')">
+            <span class="floor-name">1&2</span>
+            <span class="floor-desc">展览</span>
+        </a>
+        <a href="#" class="floor-tab" onclick="changeFloor('3f')">
+            <span class="floor-name">3F</span>
+            <span class="floor-desc">导览</span>
+        </a>
+        <a href="#" class="floor-tab" onclick="changeFloor('4f')">
+            <span class="floor-name">4F</span>
+            <span class="floor-desc">便民</span>
+        </a>
+    </div>
+
+    <!-- 详情页面 -->
+    <div id="detailPage" class="detail-page">
+        <div class="detail-header">
+            <h2 class="detail-title" id="detailTitle">详情</h2>
+            <button class="close-btn" onclick="closeDetail()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="detail-content">
+            <img id="detailImage" src="" alt="详情图片" class="detail-img">
+            <div class="detail-text" id="detailContent">
+                <!-- 详情内容将通过JavaScript动态填充 -->
+            </div>
+            <a href="#" class="back-btn" onclick="closeDetail()">返回</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 详情页功能
+    const detailPage = document.getElementById('detailPage');
+    const detailTitle = document.getElementById('detailTitle');
+    const detailImage = document.getElementById('detailImage');
+    const detailContent = document.getElementById('detailContent');
+
+    // 详情页数据
+    const detailData = {
+        'service': {
+            title: '服务台',
+            image: 'https://www.chnmuseum.cn/resource/2020/07/13/1594628373888.jpg',
+            content: '<h3>服务台</h3><p>国家博物馆服务台位于一楼中央大厅，为您提供以下服务：</p><ul class="detail-list"><li><i class="fas fa-info-circle"></i>咨询问询</li><li><i class="fas fa-map-marked-alt"></i>导览图领取</li><li><i class="fas fa-wheelchair"></i>轮椅租借</li><li><i class="fas fa-lock"></i>物品寄存</li><li><i class="fas fa-first-aid"></i>急救服务</li></ul><p><strong>服务时间：</strong>9:00-16:30</p><p><strong>联系电话：</strong>010-6511-6400</p>'
+        },
+        'exhibition': {
+            title: '展览',
+            image: 'https://www.chnmuseum.cn/resource/2020/07/13/1594628373888.jpg',
+            content: '<h3>当前展览</h3><p>国家博物馆当前有以下展览：</p><ul class="detail-list"><li><i class="fas fa-landmark"></i>古代中国（北区1-3层）</li><li><i class="fas fa-history"></i>复兴之路（南区1-3层）</li><li><i class="fas fa-palette"></i>中国古代书画（四层）</li><li><i class="fas fa-vase"></i>中国古代瓷器艺术（四层）</li><li><i class="fas fa-gem"></i>中国古代玉器艺术（四层）</li></ul><p><strong>开放时间：</strong>9:00-17:00（16:00停止入馆）</p><p><strong>闭馆日：</strong>每周一（法定节假日除外）</p>'
+        },
+        'dining': {
+            title: '餐饮服务',
+            image: 'https://www.chnmuseum.cn/resource/2020/07/13/1594628373888.jpg',
+            content: '<h3>餐饮服务</h3><p>国家博物馆内设有多处餐饮服务点：</p><ul class="detail-list"><li><i class="fas fa-coffee"></i>咖啡厅（一层南区）</li><li><i class="fas fa-utensils"></i>餐厅（地下一层）</li><li><i class="fas fa-mug-hot"></i>茶室（四层）</li><li><i class="fas fa-ice-cream"></i>简餐区（二层中庭）</li></ul><p><strong>营业时间：</strong>9:30-16:30</p><p><strong>特色推荐：</strong>博物馆文创雪糕、主题咖啡、中式简餐</p>'
+        },
+        'ancient-china': {
+            title: '古代中国展厅',
+            image: 'https://www.chnmuseum.cn/resource/2020/07/13/1594628373888.jpg',
+            content: '<h3>古代中国展厅 (A区)</h3><p>古代中国基本陈列位于国家博物馆北区1-3层，展出文物2026件，包括一级文物521件。</p><p>展览以王朝更替为主要脉络，分为远古时期、夏商西周时期、春秋战国时期、秦汉时期、三国两晋南北朝时期、隋唐五代时期、辽宋夏金元时期和明清时期八个部分。</p><p><strong>重点文物：</strong>后母戊鼎、四羊方尊、金缕玉衣、击鼓说唱俑等。</p><p><strong>建议参观时间：</strong>60-90分钟</p><p><strong>位置：</strong>北区1-3层</p>'
+        },
+        'lecture': {
+            title: '公益讲解',
+            image: 'https://www.chnmuseum.cn/resource/2020/07/13/1594628373888.jpg',
+            content: '<h3>公益讲解服务</h3><p>国家博物馆每天提供多场公益讲解服务，由专业讲解员带领参观。</p><p><strong>讲解场次：</strong></p><ul class="detail-list"><li><i class="fas fa-clock"></i>上午10:00、11:00</li><li><i class="fas fa-clock"></i>下午14:00、15:00</li></ul><p><strong>集合地点：</strong>中央大厅服务台</p><p><strong>讲解时长：</strong>约60分钟</p><p><strong>讲解内容：</strong>古代中国基本陈列、专题展览等</p><p>所有公益讲解均为免费，无需预约，现场参加即可。</p>'
+        },
+        'route': {
+            title: '路线规划',
+            image: 'https://www.chnmuseum.cn/resource/2020/07/13/1594628373888.jpg',
+            content: '<h3>路线规划</h3><p>为您规划最佳参观路线：</p><ul class="detail-list"><li><i class="fas fa-route"></i><strong>精华路线（2小时）：</strong>古代中国（重点文物）→ 复兴之路（重点展品）</li><li><i class="fas fa-route"></i><strong>深度路线（4小时）：</strong>古代中国（全部）→ 专题展览（选2-3个）</li><li><i class="fas fa-route"></i><strong>亲子路线（3小时）：</strong>古代中国（互动区）→ 科技馆 → 文创体验区</li><li><i class="fas fa-route"></i><strong>学术路线（全天）：</strong>按历史时期系统参观</li></ul><p>点击下方按钮开始路线导航：</p>'
+        }
+    };
+
+    // 显示详情页
+    function showDetail(type) {
+        if (detailData[type]) {
+            const data = detailData[type];
+            detailTitle.textContent = data.title;
+            detailImage.src = data.image;
+            detailImage.alt = data.title;
+            detailContent.innerHTML = data.content;
+        } else {
+            // 默认详情页
+            detailTitle.textContent = '国家博物馆导览';
+            detailImage.src = 'https://www.chnmuseum.cn/resource/2020/07/13/1594628373888.jpg';
+            detailImage.alt = '国家博物馆';
+            detailContent.innerHTML = '<h3>国家博物馆室内导览</h3><p>国家博物馆总建筑面积近20万平方米，是世界上单体建筑面积最大的博物馆。</p><p>本导览系统帮助您快速找到所需服务：</p><ul class="detail-list"><li><i class="fas fa-concierge-bell"></i>服务台：咨询、导览图、寄存</li><li><i class="fas fa-images"></i>展览：古代中国、专题展览等</li><li><i class="fas fa-utensils"></i>餐饮：咖啡厅、餐厅、茶室</li><li><i class="fas fa-restroom"></i>卫生间：各楼层均有分布</li><li><i class="fas fa-shopping-bag"></i>文创：纪念品商店、书店</li></ul><p>点击地图上的标记点可查看详细信息。</p>';
+        }
+
+        detailPage.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // 关闭详情页
+    function closeDetail() {
+        detailPage.classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+
+    // 切换楼层
+    function changeFloor(floor) {
+        // 更新楼层标签状态
+        document.querySelectorAll('.floor-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        event.currentTarget.classList.add('active');
+
+        // 更新楼层按钮显示
+        const floorBtn = document.querySelector('.floor-btn span');
+        if (floor === 'b1') {
+            floorBtn.textContent = 'B1';
+            showDetail('floor-b1');
+        } else if (floor === '1f') {
+            floorBtn.textContent = '1&2F';
+            showDetail('floor-1f');
+        } else if (floor === '3f') {
+            floorBtn.textContent = '3F';
+            showDetail('floor-3f');
+        } else if (floor === '4f') {
+            floorBtn.textContent = '4F';
+            showDetail('floor-4f');
+        }
+    }
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        // 为所有可点击元素添加样式
+        document.querySelectorAll('.icon-item, .right-btn, .map-marker, .floor-tab').forEach(item => {
+            item.style.cursor = 'pointer';
+        });
+
+        // 添加更多详情数据
+        detailData['floor-b1'] = {
+            title: 'B1楼层导览',
+            image: 'https://www.chnmuseum.cn/resource/2020/07/13/1594628373888.jpg',
+            content: '<h3>B1楼层导览</h3><p>B1层主要为临时展览区、餐厅和部分服务设施。</p><ul class="detail-list"><li><i class="fas fa-images"></i>临时展览1-3厅</li><li><i class="fas fa-utensils"></i>餐厅（可容纳200人）</li><li><i class="fas fa-restroom"></i>卫生间（南北各一处）</li><li><i class="fas fa-wheelchair"></i>无障碍设施</li><li><i class="fas fa-shopping-bag"></i>纪念品商店</li></ul>'
+        };
+
+        detailData['floor-1f'] = {
+            title: '1&2楼层导览',
+            image: 'https://www.chnmuseum.cn/resource/2020/07/13/1594628373888.jpg',
+            content: '<h3>1&2楼层导览</h3><p>1-2层主要为基本陈列"古代中国"和"复兴之路"。</p><ul class="detail-list"><li><i class="fas fa-landmark"></i>古代中国展厅（北区）</li><li><i class="fas fa-history"></i>复兴之路展厅（南区）</li><li><i class="fas fa-concierge-bell"></i>中央服务台</li><li><i class="fas fa-coffee"></i>咖啡厅</li><li><i class="fas fa-info-circle"></i>咨询处</li></ul>'
+        };
+
+        detailData['floor-3f'] = {
+            title: '3F楼层导览',
+            image: 'https://www.chnmuseum.cn/resource/2020/07/13/1594628373888.jpg',
+            content: '<h3>3F楼层导览</h3><p>3层主要为专题展览区和数字展厅。</p><ul class="detail-list"><li><i class="fas fa-palette"></i>中国古代书画展</li><li><i class="fas fa-vase"></i>中国古代瓷器展</li><li><i class="fas fa-laptop"></i>数字展厅</li><li><i class="fas fa-microphone-alt"></i>报告厅</li><li><i class="fas fa-book"></i>阅览室</li></ul>'
+        };
+
+        detailData['floor-4f'] = {
+            title: '4F楼层导览',
+            image: 'https://www.chnmuseum.cn/resource/2020/07/13/1594628373888.jpg',
+            content: '<h3>4F楼层导览</h3><p>4层主要为便民服务区和文创区。</p><ul class="detail-list"><li><i class="fas fa-shopping-bag"></i>文创产品中心</li><li><i class="fas fa-book"></i>书店</li><li><i class="fas fa-mug-hot"></i>茶室</li><li><i class="fas fa-baby"></i>母婴室</li><li><i class="fas fa-first-aid"></i>医疗点</li></ul>'
+        };
+    });
+</script>
+</body>
+</html>
+
+
+
+
+
+

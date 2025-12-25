@@ -1,0 +1,16 @@
+{
+  "src": [
+    "pages/LoginPage",
+    "pages/RegisterPage",
+    "pages/MainPage",
+    "pages/geren",
+    "pages/NewsDetail",
+    "pages/NewsList",
+
+    "pages/WebPage",
+    "pages/bianmin",
+    "pages/daolan"
+
+
+  ]
+}
